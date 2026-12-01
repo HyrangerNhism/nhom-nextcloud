@@ -1,0 +1,12 @@
+# Bi mat - KHONG BAO GIO dua len GitHub
+.env
+*.env
+!.env.example
+nc-users.csv
+*.csv
+*.key
+*.pem
+id_ed25519
+id_rsa
+# Du lieu Nextcloud
+nextcloud/html/

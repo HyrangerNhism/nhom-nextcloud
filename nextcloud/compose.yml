@@ -1,0 +1,41 @@
+# Bai nhom - MSSV 2324802010390 - Nextcloud tren svc-2324802010390
+# - app: Nextcloud (Apache), chi mo 127.0.0.1:8080 (ra Internet qua Cloudflare Tunnel)
+# - redis: cache + khoa file
+# - cron: chay tac vu nen moi 5 phut
+# - CSDL PostgreSQL nam tren may data 10.10.20.20 (vung du lieu)
+# Bi mat nam trong .env (khong dua len GitHub), xem .env.example
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASS}"]
+
+  app:
+    image: nextcloud:stable-apache
+    restart: unless-stopped
+    depends_on: [redis]
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./html:/var/www/html
+    environment:
+      POSTGRES_HOST: 10.10.20.20
+      POSTGRES_DB: nextcloud
+      POSTGRES_USER: nextcloud
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      NEXTCLOUD_ADMIN_USER: ${NC_ADMIN_USER}
+      NEXTCLOUD_ADMIN_PASSWORD: ${NC_ADMIN_PASS}
+      NEXTCLOUD_TRUSTED_DOMAINS: "localhost 192.168.100.30 ${NC_DOMAIN}"
+      REDIS_HOST: redis
+      REDIS_HOST_PASSWORD: ${REDIS_PASS}
+      PHP_UPLOAD_LIMIT: 2G
+      PHP_MEMORY_LIMIT: 1G
+      TRUSTED_PROXIES: 127.0.0.1 172.16.0.0/12
+
+  cron:
+    image: nextcloud:stable-apache
+    restart: unless-stopped
+    depends_on: [app]
+    entrypoint: /cron.sh
+    volumes:
+      - ./html:/var/www/html
